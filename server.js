@@ -13,20 +13,16 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 ========================= */
 
 const products = {
-  black_tshirt_s: { sync_variant_id: 5313513882, price: 32 },
-  black_tshirt_m: { sync_variant_id: 5313513883, price: 32 },
-  black_tshirt_l: { sync_variant_id: 5313513884, price: 32 },
 
-  white_tshirt_s: { sync_variant_id: 5313513886, price: 32 },
-  white_tshirt_m: { sync_variant_id: 5313513887, price: 32 },
-  white_tshirt_l: { sync_variant_id: 5313513888, price: 32 },
+  white_tshirt_s: { sync_variant_id: 5499677874, price: 28 },
+  white_tshirt_m: { sync_variant_id: 5499677876, price: 28 },
+  white_tshirt_l: { sync_variant_id: 5499677878, price: 28 },
 
-  shorts_s: { sync_variant_id: 5313531864, price: 38 },
-  shorts_m: { sync_variant_id: 5313531865, price: 38 },
-  shorts_l: { sync_variant_id: 5313531866, price: 38 },
+  hoodie_s: { sync_variant_id: 5499670990, price: 39.50 },
+  hoodie_m: { sync_variant_id: 5499670991, price: 39.50 },
+  hoodie_l: { sync_variant_id: 5499670992, price: 39.50 },
 
-  hat_black: { sync_variant_id: 5313527308, price: 33 },
-  hat_white: { sync_variant_id: 5313527310, price: 33 }
+  hat_black: { sync_variant_id: 5499675510, price: 25 }
 };
 
 /* =========================
