@@ -14,9 +14,9 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 const products = {
 
-  white_tshirt_s: { sync_variant_id: 5499677874, price: 28 },
-  white_tshirt_m: { sync_variant_id: 5499677876, price: 28 },
-  white_tshirt_l: { sync_variant_id: 5499677878, price: 28 },
+  long_tee_s: { sync_variant_id: 5499677874, price: 28 },
+  long_tee_m: { sync_variant_id: 5499677876, price: 28 },
+  long_tee_l: { sync_variant_id: 5499677878, price: 28 },
 
   hoodie_s: { sync_variant_id: 5499670990, price: 39.50 },
   hoodie_m: { sync_variant_id: 5499670991, price: 39.50 },
