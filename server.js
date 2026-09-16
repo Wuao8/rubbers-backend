@@ -22,7 +22,7 @@ const products = {
   hoodie_m: { sync_variant_id: 5499670991, price: 39.50 },
   hoodie_l: { sync_variant_id: 5499670992, price: 39.50 },
 
-  hat_black: { sync_variant_id: 5499675510, price: 25 }
+  white_hat: { sync_variant_id: 5503105920, price: 25 }
 };
 
 /* =========================
