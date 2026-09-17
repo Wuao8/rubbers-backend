@@ -4,29 +4,32 @@ import fetch from "node-fetch";
 import Stripe from "stripe";
 
 const app = express();
-const PORT = process.env.PORT || 3000; 
+const PORT = process.env.PORT || 3000;
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
+
 /* =========================
-   PRODUCTS (PRINTFUL MAP)
+   PAYMENT LINKS → PRINTFUL
 ========================= */
 
-const products = {
+const paymentLinks = {
 
-  long_tee_s: { sync_variant_id: 5499677874, price: 28 },
-  long_tee_m: { sync_variant_id: 5499677876, price: 28 },
-  long_tee_l: { sync_variant_id: 5499677878, price: 28 },
+  "https://buy.stripe.com/9B628r4LN7JG8QcczN7ss0g": 5499677874,
+  "https://buy.stripe.com/4gM7sL1zBaVS6I443h7ss0h": 5499677876,
+  "https://buy.stripe.com/eVq00jdijaVS4zW8jx7ss0i": 5499677878,
 
-  hoodie_s: { sync_variant_id: 5499670990, price: 39.50 },
-  hoodie_m: { sync_variant_id: 5499670991, price: 39.50 },
-  hoodie_l: { sync_variant_id: 5499670992, price: 39.50 },
+  "https://buy.stripe.com/9B6bJ1emnfc8eawgQ37ss0j": 5499670990,
+  "https://buy.stripe.com/aFaaEXfqr6FC7M8bvJ7ss0k": 5499670991,
+  "https://buy.stripe.com/6oU14n6TV3tqc2o2Zd7ss0l": 5499670992,
 
-  white_hat: { sync_variant_id: 5503105920, price: 25 }
+  "https://buy.stripe.com/cNi7sLemne84aYk6bp7ss0m": 5503105920
+
 };
 
+
 /* =========================
-   CORS (LIVE DOMAIN READY)
+   CORS
 ========================= */
 
 app.use(cors({
@@ -37,138 +40,145 @@ app.use(cors({
 
 
 /* =========================
-   WEBHOOK STRIPE → PRINTFUL
+   STRIPE WEBHOOK
 ========================= */
 
-app.post("/webhook", express.raw({ type: "application/json" }), async (req, res) => {
+app.post(
+  "/webhook",
+  express.raw({ type: "application/json" }),
+  async (req, res) => {
 
-  console.log("WEBHOOK HIT");
+    console.log("WEBHOOK HIT");
 
-  const sig = req.headers["stripe-signature"];
+    const sig = req.headers["stripe-signature"];
 
-  let event;
-
-  try {
-    event = stripe.webhooks.constructEvent(
-      req.body,
-      sig,
-      process.env.STRIPE_WEBHOOK_SECRET
-    );
-
-    console.log("EVENT OK:", event.type);
-
-  } catch (err) {
-    console.log("WEBHOOK ERROR:", err.message);
-    return res.sendStatus(400);
-  }
-
-  if (event.type === "checkout.session.completed") {
-
-    console.log("💰 Pagamento completato!");
-
-    const session = event.data.object;
-    const customer = session.customer_details;
-
-    const sync_variant_id = parseInt(session.metadata.sync_variant_id);
+    let event;
 
     try {
 
-      const response = await fetch("https://api.printful.com/orders", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${process.env.PRINTFUL_TOKEN}`
-        },
-        body: JSON.stringify({
-          recipient: {
-            name: customer.name,
-            email: customer.email,
-            address1: customer.address.line1,
-            city: customer.address.city,
-            country_code: customer.address.country,
-            state: customer.address?.state || "NA"
-          },
-          items: [
-            {
-              sync_variant_id: sync_variant_id,
-              quantity: 1
-            }
-          ]
-        })
-      });
+      event = stripe.webhooks.constructEvent(
+        req.body,
+        sig,
+        process.env.STRIPE_WEBHOOK_SECRET
+      );
 
-      const data = await response.json();
-      console.log("PRINTFUL RESPONSE:", data);
+      console.log("EVENT OK:", event.type);
 
     } catch (err) {
-      console.log("PRINTFUL ERROR:", err);
-    }
-  }
 
-  res.json({ received: true });
-});
+      console.log("WEBHOOK ERROR:", err.message);
+      return res.sendStatus(400);
+
+    }
+
+
+    if (event.type === "checkout.session.completed") {
+
+      console.log("💰 PAGAMENTO COMPLETATO!");
+
+      const session = event.data.object;
+
+      try {
+
+        const paymentLinkId = session.payment_link;
+
+        const sync_variant_id = paymentLinks[paymentLinkId];
+
+        if (!sync_variant_id) {
+
+          console.log(
+            "❌ Payment Link non riconosciuto:",
+            paymentLinkId
+          );
+
+          return res.sendStatus(400);
+
+        }
+
+
+        const customer = session.customer_details;
+
+
+        /* =========================
+           CREA ORDINE PRINTFUL
+        ========================= */
+
+        const response = await fetch(
+          "https://api.printful.com/orders",
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization":
+                `Bearer ${process.env.PRINTFUL_TOKEN}`
+            },
+
+            body: JSON.stringify({
+
+              recipient: {
+
+                name: customer.name,
+
+                email: customer.email,
+
+                address1: customer.address?.line1,
+
+                city: customer.address?.city,
+
+                country_code: customer.address?.country,
+
+                state:
+                  customer.address?.state || "NA"
+
+              },
+
+              items: [
+
+                {
+                  sync_variant_id: sync_variant_id,
+                  quantity: 1
+                }
+
+              ]
+
+            })
+
+          }
+        );
+
+
+        const data = await response.json();
+
+        console.log(
+          "PRINTFUL RESPONSE:",
+          data
+        );
+
+
+      } catch (err) {
+
+        console.log(
+          "PRINTFUL ERROR:",
+          err
+        );
+
+      }
+
+    }
+
+
+    res.json({ received: true });
+
+  }
+);
+
 
 /* =========================
-   JSON PARSER
+   JSON
 ========================= */
 
 app.use(express.json());
-
-/* =========================
-   CHECKOUT STRIPE
-========================= */
-
-app.post("/create-checkout-session", async (req, res) => {
-  try {
-
-    const { product_key } = req.body;
-
-    const product = products[product_key];
-
-    if (!product) {
-      return res.status(400).json({ error: "Prodotto non valido" });
-    }
-
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ["card"],
-      mode: "payment",
-
-      shipping_address_collection: {
-        allowed_countries: ["IT", "US", "FR", "DE", "ES"]
-      },
-
-      line_items: [
-        {
-          price_data: {
-            currency: "eur",
-            product_data: {
-              name: product_key
-            },
-            unit_amount: product.price * 100
-          },
-          quantity: 1
-        }
-      ],
-
-      metadata: {
-        product_key: product_key,
-        sync_variant_id: product.sync_variant_id.toString()
-      },
-
-      success_url: "https://rubberscompany.netlify.app/success.html",
-      cancel_url: "https://rubberscompany.netlify.app/cancel.html"
-    });
-
-    console.log("✅ Checkout session creata");
-
-    res.json({ url: session.url });
-
-  } catch (err) {
-    console.error("❌ CHECKOUT ERROR:", err);
-    res.status(500).json({ error: "Errore Stripe" });
-  }
-});
-
 
 
 /* =========================
@@ -176,6 +186,11 @@ app.post("/create-checkout-session", async (req, res) => {
 ========================= */
 
 app.listen(PORT, () => {
-  console.log(`🚀 Server attivo su ${PORT}`);
+
+  console.log(
+    `🚀 Server attivo su ${PORT}`
+  );
+
 });
+
 
