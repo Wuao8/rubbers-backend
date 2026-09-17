@@ -16,7 +16,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const paymentLinks = {
 
   "https://buy.stripe.com/9B628r4LN7JG8QcczN7ss0g": 5499677874,
-  "https://buy.stripe.com/4gM7sL1zBaVS6I443h7ss0h": 5499677876,
+  "https://buy.stripe.com/3cIfZh3HJe847M8eHV7ss0n": 5499677876,
   "https://buy.stripe.com/eVq00jdijaVS4zW8jx7ss0i": 5499677878,
 
   "https://buy.stripe.com/9B6bJ1emnfc8eawgQ37ss0j": 5499670990,
