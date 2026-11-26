@@ -15,15 +15,14 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 const paymentLinks = {
 
-  "https://buy.stripe.com/9B628r4LN7JG8QcczN7ss0g": 5499677874,
-  "https://buy.stripe.com/3cIfZh3HJe847M8eHV7ss0n": 5499677876,
-  "https://buy.stripe.com/eVq00jdijaVS4zW8jx7ss0i": 5499677878,
+  "https://buy.stripe.com/6oU4gza67fc84zWfLZ7ss0A ": 5665597507,
+  
 
-  "https://buy.stripe.com/9B6bJ1emnfc8eawgQ37ss0j": 5499670990,
-  "https://buy.stripe.com/aFaaEXfqr6FC7M8bvJ7ss0k": 5499670991,
-  "https://buy.stripe.com/6oU14n6TV3tqc2o2Zd7ss0l": 5499670992,
+  "https://buy.stripe.com/5kQ00jbab4xu8QcdDR7ss0w": 5666015258,
+  "https://buy.stripe.com/00wcN56TV0he8Qc2Zd7ss0x": 5666015260,
+  "https://buy.stripe.com/5kQfZh4LN1lid6s6bp7ss0y": 5666015261,
 
-  "https://buy.stripe.com/cNi7sLemne84aYk6bp7ss0m": 5503105920
+  "https://buy.stripe.com/eVqaEXfqr6FC0jGdDR7ss0z": 5665602522
 
 };
 
